@@ -24,6 +24,30 @@
           "value": "对范围内每组固定的 $d,t$，严格分离意味着存在一个对所有有限局部维数均成立的正间隙。由引理 5.1，无信号值为 $\\binom{2t}{t}/\\binom{d}{t}$。"
         }
       },
+      "review": {
+        "boundary_cases": "The target excludes t=1 and d=2*t by its two hypotheses. The case t=2 and d=5 is included. Values use the promised-input average while the probability constraints describe local measurements and marginals.",
+        "correspondence": {
+          "conclusion": "For every pair of admissible parameters, the target asserts omegaQ d t < omegaNS d t. Its strict bound concerns the supremum over all finite local dimensions.",
+          "correspondence": "The quantifier order over the parameters, output cardinalities, marginal and Born-trace conditions, and strict comparison match the frozen manuscript. The no-signalling supremum equals the maximum described in (2.8), since the finite no-signalling polytope is compact.",
+          "definitions": "The vertex and output types encode the power-set and t-subset model of §2. The promise filters ordered input pairs, Wins encodes (2.5), and value implements the uniform average (2.7). The two strategy predicates implement the classes in (2.8).",
+          "hypotheses": "The target uses 2 ≤ t and 2*t < d as implications after quantifying over the two naturals. Correlations are defined on both local input sets, with the promise imposed in the payoff average.",
+          "reviewer": "site-review-QrPUa1XA3ZhzlGYj55bEb1k0XLvzPBi7i6t49RiygYE",
+          "scope": "The target covers the first open question of §7. The second question concerns omegaC versus omegaQ in the same regime. The original paper’s finite-dimensional non-attainment and the pinned later formal proof have distinct credit.",
+          "source_statement": "Section 7, p. 16, second paragraph, first question, of Wang’s arXiv:2610.12949v1 asks whether the finite-dimensional quantum supremum is strictly below the no-signalling value for t ≥ 2 and d > 2t. Section 1, p. 2, repeats the same question."
+        },
+        "dependencies": "Target.lean imports Mathlib for finsets, real suprema, and complex matrix operations. The proposition itself has no TrureTuring proof dependency. The proposed proof uses the pinned upstream theorem through a strategy-structure adapter.",
+        "domains": "Natural t and d index finite subsets of Fin d, t-element output sets, real-valued correlation tables, and complex matrices over arbitrary finite local index types.",
+        "evidence": {
+          "audit_sha256": "b7e210c7629ae9dfd312d7e24d4c158acc2f15a6eff5dc706760582434a54371",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d4028fe8aa47dce858c14440e15dc6c04e87a990a7781aaafa01b6af0439e682"
+        },
+        "nonvacuity": "The promise is realized by the empty vertex and any 2*t-set. A one-dimensional deterministic strategy provides a quantum table and a no-signalling table. Both value sets are bounded by probability normalization.",
+        "preparer": "site-publication-f610e9c460609ee17c2479477577416a30e1580b",
+        "reviewer": "site-review-QrPUa1XA3ZhzlGYj55bEb1k0XLvzPBi7i6t49RiygYE",
+        "source_sha256": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159",
+        "target_digest": "f75c77206c7681b575352081843eaad55175cdc6dddcffaa146d2367c0acb6fb"
+      },
       "source": {
         "authors": [
           "Ce Wang"
@@ -34,7 +58,7 @@
         "revision": "f610e9c460609ee17c2479477577416a30e1580b",
         "sha256": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "f75c77206c7681b575352081843eaad55175cdc6dddcffaa146d2367c0acb6fb"
     }
   }
