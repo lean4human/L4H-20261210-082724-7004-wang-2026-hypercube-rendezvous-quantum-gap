@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The general definition in §2 permits t=1 and d=2*t. The first §7 question fixes the smaller range stated by the two implications.",
+      "clause": "parameter-range-and-promise",
+      "conclusion": "Inputs is the filter of the full ordered product by Promised and is therefore exactly the sample space of the game.",
+      "definitions": "A vertex is a finset of Fin d. Its symmetric difference with the other vertex counts their differing coordinates.",
+      "dependencies": "Fin d and its finsets provide the finite coordinate and vertex types. The classical filter supplies a decidable promised-pair predicate.",
+      "hypotheses": "The implications require 2 ≤ t and 2*t < d. Promised separately requires the two input vertices to differ in exactly 2*t coordinates.",
+      "nonvacuity": "For each admissible pair of parameters, an empty vertex and a set of 2*t coordinates give a promised pair. The range itself contains t=2 and d=5.",
+      "quantifiers": "The final target universally binds natural numbers t and d and the promise ranges over ordered vertex pairs at each such choice.",
+      "scope_and_credit": "Ce Wang defines the game in §2 and asks the scoped first question in §7. The formal domain preserves both restrictions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The equivalence with coincidence is used on the promise. A local outcome flips a set once, including when its cardinality exceeds one.",
+      "clause": "local-updates-and-win",
+      "conclusion": "On a promised pair, coincidence of the updated vertices is equivalent to A and B partitioning the input difference, which is the Lean condition.",
+      "definitions": "Output is a cardinality subtype and Wins requires the underlying sets to be disjoint and their union to be the input symmetric difference.",
+      "dependencies": "The output subtype and finset disjointness, union and symmetric difference suffice to state the payoff without coin operators.",
+      "hypotheses": "The partition rule uses exactly t distinct local coordinates for each player and a promised distance of 2*t.",
+      "nonvacuity": "Every promised difference has 2*t elements and admits a partition into two t-subsets. The winning predicate therefore has realizations.",
+      "quantifiers": "For each ordered input the payoff checks both local outcomes. Each of A and B ranges over every t-element coordinate set.",
+      "scope_and_credit": "Equations (2.3)–(2.6) are Ce Wang’s one-step rules. The target evaluates the same game through subsets.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Pairs outside the promise remain in the domain of the correlation table. The input sum and its denominator both count only promised pairs.",
+      "clause": "correlation-and-uniform-value",
+      "conclusion": "The Lean sum is the average success probability in Eq. (2.7), since each pair (σ, σ△η) with η of size 2*t occurs once.",
+      "definitions": "The winning indicator is the conditional if Wins expression. Dividing by the number of ordered promised pairs implements the paper’s uniform input law.",
+      "dependencies": "Inputs, Wins and finite real sums directly determine the payoff. No basis of Bernoulli functionals is needed for this description.",
+      "hypotheses": "For admissible parameters the input finset is nonempty. Quantum and no-signalling predicates impose the probability constraints on the real table.",
+      "nonvacuity": "Taking σ empty and τ any 2*t-set gives a positive input count. Since t ≤ d, the outcome subtype also contains a t-set.",
+      "quantifiers": "The correlation takes both vertices and both outcomes as arguments. Value sums over each ordered promised pair and all outcome pairs.",
+      "scope_and_credit": "The conditional table and its promised-input average are Ce Wang’s §2 formulation. The game distribution remains uniform.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The payoff samples only promised inputs. Uniform marginals of the permutation strategy allow the table to extend to other pairs by a permutation with the same marginals.",
+      "clause": "no-signalling-class",
+      "conclusion": "The set of win probabilities from IsNS has the same optimal value as the paper’s NS class. Its supremum is the maximum of the finite compact problem.",
+      "definitions": "IsNS requires a probability distribution at each input pair and equality of Alice or Bob’s marginal sums when the other input varies.",
+      "dependencies": "IsNS uses real probabilities and finite marginals. Equation (2.8) and Appendix A justify the maximum interpretation and its stated benchmark.",
+      "hypotheses": "The two independence equations preserve the player’s own input and output. They impose no condition of independence of the joint outputs.",
+      "nonvacuity": "Independent deterministic outcomes give a normalized no-signalling table. Appendix A provides an attaining table with uniform marginals in the stated range.",
+      "quantifiers": "Nonnegativity and normalization quantify over every local input pair. Each marginal equation also ranges over every alternative remote input.",
+      "scope_and_credit": "Ce Wang gives the no-signalling benchmark in Lemma 5.1. That benchmark serves as the comparison value in the first concluding question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The real part of the Born trace is the real probability because the trace of the product of these Hermitian matrices is real. Dimension one and mixed states are included.",
+      "clause": "arbitrary-finite-quantum-class",
+      "conclusion": "Pointwise probabilities of precisely these strategies constitute IsQuantum. Their values enter a supremum over the entire finite-dimensional class.",
+      "definitions": "QStrategy stores a trace-one positive semidefinite matrix and local positive semidefinite families summing to the identities. QStrategy.prob uses the real Born trace with the Kronecker tensor product.",
+      "dependencies": "Finite-dimensional complex Hilbert spaces admit finite orthonormal bases. Matrix PSD, trace and Kronecker products encode the corresponding density operators and POVMs.",
+      "hypotheses": "Local bases are finite complex matrix index types. The trace-one condition excludes an empty joint system and the POVM identities express complete measurements.",
+      "nonvacuity": "A one-dimensional shared state of trace one, with identity on one fixed t-set and zeros on other outcomes, is a strategy in the admissible range.",
+      "quantifiers": "Each quantum correlation has some pair of finite index types, a state, and POVMs at all local inputs. No common dimension bound is imposed on the class.",
+      "scope_and_credit": "Remark 5.1 applies to arbitrary finite-dimensional strategies. The representation covers the paper’s strategy class independently of its QBN construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The closest admissible dimension is d=2*t+1. The assumptions omit d=2*t and t=1, where the paper’s first concluding question makes no assertion.",
+      "clause": "strict-supremum-gap",
+      "conclusion": "The proposition asks for a strict inequality between the strategy suprema. For each fixed (d,t) its strictness gives a positive margin uniform in finite local dimensions.",
+      "definitions": "OmegaQ is the supremum of the finite-dimensional quantum win probabilities. OmegaNS is the supremum of no-signalling win probabilities, which attains a maximum.",
+      "dependencies": "Equation (2.8) fixes the value conventions. Lemma 5.1 supplies the benchmark and Theorems 5.5 and 6.4 together give finite-dimensional non-attainment.",
+      "hypotheses": "Both parameter restrictions are hypotheses of the same universal implication. The two values use the same winning rule and promised-input average.",
+      "nonvacuity": "At every admissible pair the two sets of attainable values are nonempty and bounded in [0,1], so their real suprema express genuine game values.",
+      "quantifiers": "The positive proposition quantifies over every natural t and d with 2 ≤ t and 2*t < d. The two strategy-value sets are defined separately for each pair.",
+      "scope_and_credit": "Ce Wang posed the first §7 question and showed non-attainment in v1. The fixed TrureTuring result proves the strict supremum inequality. The question about classical advantage has a separate coordinate.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d4028fe8aa47dce858c14440e15dc6c04e87a990a7781aaafa01b6af0439e682",
+  "repository": "lean4human/L4H-20261210-082724-7004-wang-2026-hypercube-rendezvous-quantum-gap",
+  "reviewer_operation": "site-review-QrPUa1XA3ZhzlGYj55bEb1k0XLvzPBi7i6t49RiygYE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I matched the complete first §7 question and its §1 restatement to the six anchored clauses of the frozen manuscript and Target.lean. The comparison covers both universal parameter hypotheses, the promised ordered input distribution, the fixed-cardinality payoff, both strategy classes and the strict comparison of their values. Equation (2.8) distinguishes individual finite-dimensional non-attainment from the quantum supremum. Section 7 places classical advantage in a separate question with a different comparison value.",
+  "source_digest": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159",
+  "target_id": "proposition"
+}

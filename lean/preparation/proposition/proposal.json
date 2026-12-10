@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $d,t$ be natural numbers with $t\\ge 2$ and $d>2t$. In the one-step balanced rendezvous game on the $d$-dimensional hypercube, an ordered pair of vertices $(\\sigma,\\tau)$ is sampled uniformly from those at Hamming distance $2t$.",
+      "id": "parameter-range-and-promise",
+      "lean_fragment": "def BalancedHypercubeRendezvous.Promised (d t : ℕ) (σ τ : Vertex d) : Prop :=\n  (σ ∆ τ).card = 2 * t\n\nnoncomputable def BalancedHypercubeRendezvous.Inputs (d t : ℕ) : Finset (Vertex d × Vertex d) := by\n  classical\n  exact Finset.univ.filter (fun p => Promised d t p.1 p.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Alice receives $\\sigma$ and Bob receives $\\tau$. Without communicating, they each choose exactly $t$ coordinates to flip, denoted by $A$ and $B$. They win if their updated vertices coincide, or equivalently if $A\\cap B=\\varnothing$ and $A\\cup B=\\sigma\\triangle\\tau$.",
+      "id": "local-updates-and-win",
+      "lean_fragment": "abbrev BalancedHypercubeRendezvous.Output (d t : ℕ) :=\n  {A : Finset (Fin d) // A.card = t}\n\nopen BalancedHypercubeRendezvous\n\ndef BalancedHypercubeRendezvous.Wins {d t : ℕ}\n    (σ τ : Vertex d) (A B : Output d t) : Prop :=\n  Disjoint A.val B.val ∧ A.val ∪ B.val = σ ∆ τ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Correlations give conditional probabilities $P(A,B\\mid\\sigma,\\tau)$ for all vertex pairs and all $t$-element outputs. The average includes only the promised inputs.",
+      "id": "correlation-and-uniform-value",
+      "lean_fragment": "noncomputable def BalancedHypercubeRendezvous.value {d t : ℕ} (P : Correlation d t) : ℝ := by\n  classical\n  exact (∑ p ∈ Inputs d t, ∑ A, ∑ B, if Wins p.1 p.2 A B then P p.1 p.2 A B else 0) /\n    ((Inputs d t).card : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A no-signalling correlation is nonnegative and normalized for each input pair, and each player's marginal depends only on their own input.",
+      "id": "no-signalling-class",
+      "lean_fragment": "def BalancedHypercubeRendezvous.IsNS {d t : ℕ} (P : Correlation d t) : Prop :=\n  (∀ σ τ A B, 0 ≤ P σ τ A B) ∧ (∀ σ τ, (∑ A, ∑ B, P σ τ A B) = 1) ∧\n  (∀ σ τ τ' A, (∑ B, P σ τ A B) = ∑ B, P σ τ' A B) ∧\n  (∀ σ σ' τ B, (∑ A, P σ τ A B) = ∑ A, P σ' τ A B)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A finite-dimensional quantum strategy uses a shared density matrix $\\rho$ on the tensor product of two finite-dimensional complex Hilbert spaces. Alice's operators $E_{\\sigma,A}$ and Bob's operators $F_{\\tau,B}$ are positive semidefinite and, for each local input, sum to the identity over their respective outcomes. The joint probabilities are $\\operatorname{Tr}\\!\\bigl(\\rho(E_{\\sigma,A}\\otimes F_{\\tau,B})\\bigr)$.",
+      "id": "arbitrary-finite-quantum-class",
+      "lean_fragment": "structure BalancedHypercubeRendezvous.QStrategy (d t : ℕ) (α : Type*) (β : Type*)\n    [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] where\n  ρ : Matrix (α × β) (α × β) ℂ\n  rho_psd : ρ.PosSemidef\n  rho_trace : Matrix.trace ρ = 1\n  E : Vertex d → Output d t → Matrix α α ℂ\n  F : Vertex d → Output d t → Matrix β β ℂ\n  E_psd : ∀ σ A, (E σ A).PosSemidef\n  F_psd : ∀ τ B, (F τ B).PosSemidef\n  E_sum : ∀ σ, (∑ A, E σ A) = 1\n  F_sum : ∀ τ, (∑ B, F τ B) = 1\n\nnoncomputable def BalancedHypercubeRendezvous.QStrategy.prob {d t : ℕ} {α β : Type*}\n    [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]\n    (S : QStrategy d t α β) : Correlation d t := fun σ τ A B =>\n  (Matrix.trace (S.ρ * Matrix.kronecker (S.E σ A) (S.F τ B))).re\n\ndef BalancedHypercubeRendezvous.IsQuantum {d t : ℕ} (P : Correlation d t) : Prop :=\n  ∃ (α β : Type) (fα : Fintype α) (fβ : Fintype β)\n      (dα : DecidableEq α) (dβ : DecidableEq β),\n    letI : Fintype α := fα\n    letI : Fintype β := fβ\n    letI : DecidableEq α := dα\n    letI : DecidableEq β := dβ\n    ∃ S : QStrategy d t α β, S.prob = P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\omega_Q(d,t)$ be the supremum of the average win probability over finite-dimensional quantum strategies, with arbitrary finite local dimensions. Let $\\omega_{\\mathrm{NS}}(d,t)$ be the optimal average win probability over no-signalling correlations. Does\n$$\\omega_Q(d,t)<\\omega_{\\mathrm{NS}}(d,t)$$\nhold for every such $d,t$?",
+      "id": "strict-supremum-gap",
+      "lean_fragment": "def BalancedHypercubeRendezvous.QValues (d t : ℕ) : Set ℝ :=\n  {r | ∃ P : Correlation d t, IsQuantum P ∧ value P = r}\n\ndef BalancedHypercubeRendezvous.NSValues (d t : ℕ) : Set ℝ :=\n  {r | ∃ P : Correlation d t, IsNS P ∧ value P = r}\n\nnoncomputable def BalancedHypercubeRendezvous.omegaQ (d t : ℕ) : ℝ :=\n  sSup (QValues d t)\n\nnoncomputable def BalancedHypercubeRendezvous.omegaNS (d t : ℕ) : ℝ :=\n  sSup (NSValues d t)\n\ndef wishpool_target_prop : Prop :=\n  ∀ t d : ℕ, 2 ≤ t → 2 * t < d →\n    BalancedHypercubeRendezvous.omegaQ d t < BalancedHypercubeRendezvous.omegaNS d t",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f610e9c460609ee17c2479477577416a30e1580b",
+  "reading": {
+    "en": {
+      "contribution": "The target fixes the promised-input payoff and quantifies over arbitrary finite local dimensions. Its strict inequality asks for a positive gap for each admissible pair of game parameters, uniform over those dimensions.",
+      "credit": "Ce Wang posed the question in §7 of arXiv:2610.12949v1 and proved finite-dimensional non-attainment via Theorems 5.5 and 6.4. TrureTuring’s pinned HypercubeRendezvousQuantumGap.result proves the strict supremum inequality.",
+      "motivation": "For balanced one-step hypercube rendezvous, strategies of increasing finite dimension could approach the no-signalling optimum even when each individual strategy falls short. Wang asks whether the quantum supremum is strictly smaller.",
+      "statement": "Let $d,t$ be natural numbers with $t\\ge 2$ and $d>2t$. In the one-step balanced rendezvous game on the $d$-dimensional hypercube, an ordered pair of vertices $(\\sigma,\\tau)$ is sampled uniformly from those at Hamming distance $2t$. Alice receives $\\sigma$ and Bob receives $\\tau$. Without communicating, they each choose exactly $t$ coordinates to flip, denoted by $A$ and $B$. They win if their updated vertices coincide, or equivalently if $A\\cap B=\\varnothing$ and $A\\cup B=\\sigma\\triangle\\tau$.\n\nLet $\\omega_Q(d,t)$ be the supremum of the average win probability over finite-dimensional quantum strategies, with arbitrary finite local dimensions. Let $\\omega_{\\mathrm{NS}}(d,t)$ be the optimal average win probability over no-signalling correlations. Does\n$$\\omega_Q(d,t)<\\omega_{\\mathrm{NS}}(d,t)$$\nhold for every such $d,t$?",
+      "title": "Is the quantum value of balanced hypercube rendezvous strictly below its no-signalling value?"
+    },
+    "zh": {
+      "contribution": "形式化目标固定输入条件、均匀平均和两类策略的值。对每组满足条件的游戏参数，严格不等式要求存在对任意有限局部维数均成立的正间隙。",
+      "credit": "Ce Wang 在 arXiv:2610.12949v1 第 7 节提出问题，并由定理 5.5 与 6.4 证明有限维策略无法达到无信号值。严格上确界不等式由 TrureTuring 的固定声明 HypercubeRendezvousQuantumGap.result 证明。",
+      "motivation": "在一步平衡超立方体会合中，单个有限维量子策略达不到无信号最优值，维数不断增长的策略仍可能逼近该值。Ce Wang在论文中追问量子上确界是否严格更小。",
+      "statement": "设 $d,t$ 为自然数，满足 $t\\ge 2$ 且 $d>2t$。在 $d$ 维超立方体的一步平衡会合游戏中，从汉明距离为 $2t$ 的有序顶点对中均匀抽取 $(\\sigma,\\tau)$。Alice 收到 $\\sigma$，Bob 收到 $\\tau$。两人在不能通信的情况下各选恰好 $t$ 个坐标翻转，所选坐标集分别记为 $A$ 和 $B$。如果翻转后到达同一顶点，两人就获胜，这等价于 $A\\cap B=\\varnothing$ 且 $A\\cup B=\\sigma\\triangle\\tau$。\n\n令 $\\omega_Q(d,t)$ 为所有有限维量子策略的平均获胜概率的上确界，双方的局部维数可取任意有限值。令 $\\omega_{\\mathrm{NS}}(d,t)$ 为无信号关联下的最优平均获胜概率。对所有这样的 $d,t$，是否都有\n$$\\omega_Q(d,t)<\\omega_{\\mathrm{NS}}(d,t)$$\n成立？",
+      "title": "平衡超立方体会合的量子值是否严格低于无信号值？"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-082724-7004-wang-2026-hypercube-rendezvous-quantum-gap",
+  "review_scope": {
+    "boundary_cases": "The target excludes t=1 and d=2*t by its two hypotheses. The case t=2 and d=5 is included. Values use the promised-input average while the probability constraints describe local measurements and marginals.",
+    "correspondence": {
+      "conclusion": "For every pair of admissible parameters, the target asserts omegaQ d t < omegaNS d t. Its strict bound concerns the supremum over all finite local dimensions.",
+      "correspondence": "The quantifier order over the parameters, output cardinalities, marginal and Born-trace conditions, and strict comparison match the frozen manuscript. The no-signalling supremum equals the maximum described in (2.8), since the finite no-signalling polytope is compact.",
+      "definitions": "The vertex and output types encode the power-set and t-subset model of §2. The promise filters ordered input pairs, Wins encodes (2.5), and value implements the uniform average (2.7). The two strategy predicates implement the classes in (2.8).",
+      "hypotheses": "The target uses 2 ≤ t and 2*t < d as implications after quantifying over the two naturals. Correlations are defined on both local input sets, with the promise imposed in the payoff average.",
+      "reviewer": "site-review-QrPUa1XA3ZhzlGYj55bEb1k0XLvzPBi7i6t49RiygYE",
+      "scope": "The target covers the first open question of §7. The second question concerns omegaC versus omegaQ in the same regime. The original paper’s finite-dimensional non-attainment and the pinned later formal proof have distinct credit.",
+      "source_statement": "Section 7, p. 16, second paragraph, first question, of Wang’s arXiv:2610.12949v1 asks whether the finite-dimensional quantum supremum is strictly below the no-signalling value for t ≥ 2 and d > 2t. Section 1, p. 2, repeats the same question."
+    },
+    "dependencies": "Target.lean imports Mathlib for finsets, real suprema, and complex matrix operations. The proposition itself has no TrureTuring proof dependency. The proposed proof uses the pinned upstream theorem through a strategy-structure adapter.",
+    "domains": "Natural t and d index finite subsets of Fin d, t-element output sets, real-valued correlation tables, and complex matrices over arbitrary finite local index types.",
+    "nonvacuity": "The promise is realized by the empty vertex and any 2*t-set. A one-dimensional deterministic strategy provides a quantum table and a no-signalling table. Both value sets are bounded by probability normalization.",
+    "preparer": "site-publication-f610e9c460609ee17c2479477577416a30e1580b",
+    "reviewer": "site-review-QrPUa1XA3ZhzlGYj55bEb1k0XLvzPBi7i6t49RiygYE",
+    "source_sha256": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159",
+    "target_digest": "f75c77206c7681b575352081843eaad55175cdc6dddcffaa146d2367c0acb6fb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ce Wang"
+    ],
+    "locator": "arXiv:2610.12949v1, §7, p. 16, second paragraph, first open question. Also stated in §1, p. 2, final paragraph.",
+    "path": "README.md",
+    "prior_credit": "Ce Wang posed the question and proved non-attainment by every finite-dimensional quantum strategy in the stated range via Theorems 5.5 and 6.4. The cited TrureTuring theorem proves the strict inequality for the quantum supremum over all finite local dimensions.",
+    "revision": "f610e9c460609ee17c2479477577416a30e1580b",
+    "sha256": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159"
+  },
+  "source_digest": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159",
+  "sources": {
+    "README.md": {
+      "sha256": "54880e1a24c1c8dd588acf783e69dc355323ce7c7b5d8e40a19e9544854b1159"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators symmDiff ComplexOrder Kronecker MatrixOrder\n\nabbrev BalancedHypercubeRendezvous.Vertex (d : ℕ) := Finset (Fin d)\n\nabbrev BalancedHypercubeRendezvous.Output (d t : ℕ) :=\n  {A : Finset (Fin d) // A.card = t}\n\nopen BalancedHypercubeRendezvous\n\ndef BalancedHypercubeRendezvous.Wins {d t : ℕ}\n    (σ τ : Vertex d) (A B : Output d t) : Prop :=\n  Disjoint A.val B.val ∧ A.val ∪ B.val = σ ∆ τ\n\nabbrev BalancedHypercubeRendezvous.Correlation (d t : ℕ) :=\n  Vertex d → Vertex d → Output d t → Output d t → ℝ\n\ndef BalancedHypercubeRendezvous.Promised (d t : ℕ) (σ τ : Vertex d) : Prop :=\n  (σ ∆ τ).card = 2 * t\n\nnoncomputable def BalancedHypercubeRendezvous.Inputs (d t : ℕ) : Finset (Vertex d × Vertex d) := by\n  classical\n  exact Finset.univ.filter (fun p => Promised d t p.1 p.2)\n\nnoncomputable def BalancedHypercubeRendezvous.value {d t : ℕ} (P : Correlation d t) : ℝ := by\n  classical\n  exact (∑ p ∈ Inputs d t, ∑ A, ∑ B, if Wins p.1 p.2 A B then P p.1 p.2 A B else 0) /\n    ((Inputs d t).card : ℝ)\n\nstructure BalancedHypercubeRendezvous.QStrategy (d t : ℕ) (α : Type*) (β : Type*)\n    [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] where\n  ρ : Matrix (α × β) (α × β) ℂ\n  rho_psd : ρ.PosSemidef\n  rho_trace : Matrix.trace ρ = 1\n  E : Vertex d → Output d t → Matrix α α ℂ\n  F : Vertex d → Output d t → Matrix β β ℂ\n  E_psd : ∀ σ A, (E σ A).PosSemidef\n  F_psd : ∀ τ B, (F τ B).PosSemidef\n  E_sum : ∀ σ, (∑ A, E σ A) = 1\n  F_sum : ∀ τ, (∑ B, F τ B) = 1\n\nnoncomputable def BalancedHypercubeRendezvous.QStrategy.prob {d t : ℕ} {α β : Type*}\n    [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]\n    (S : QStrategy d t α β) : Correlation d t := fun σ τ A B =>\n  (Matrix.trace (S.ρ * Matrix.kronecker (S.E σ A) (S.F τ B))).re\n\ndef BalancedHypercubeRendezvous.IsQuantum {d t : ℕ} (P : Correlation d t) : Prop :=\n  ∃ (α β : Type) (fα : Fintype α) (fβ : Fintype β)\n      (dα : DecidableEq α) (dβ : DecidableEq β),\n    letI : Fintype α := fα\n    letI : Fintype β := fβ\n    letI : DecidableEq α := dα\n    letI : DecidableEq β := dβ\n    ∃ S : QStrategy d t α β, S.prob = P\n\ndef BalancedHypercubeRendezvous.IsNS {d t : ℕ} (P : Correlation d t) : Prop :=\n  (∀ σ τ A B, 0 ≤ P σ τ A B) ∧ (∀ σ τ, (∑ A, ∑ B, P σ τ A B) = 1) ∧\n  (∀ σ τ τ' A, (∑ B, P σ τ A B) = ∑ B, P σ τ' A B) ∧\n  (∀ σ σ' τ B, (∑ A, P σ τ A B) = ∑ A, P σ' τ A B)\n\ndef BalancedHypercubeRendezvous.QValues (d t : ℕ) : Set ℝ :=\n  {r | ∃ P : Correlation d t, IsQuantum P ∧ value P = r}\n\ndef BalancedHypercubeRendezvous.NSValues (d t : ℕ) : Set ℝ :=\n  {r | ∃ P : Correlation d t, IsNS P ∧ value P = r}\n\nnoncomputable def BalancedHypercubeRendezvous.omegaQ (d t : ℕ) : ℝ :=\n  sSup (QValues d t)\n\nnoncomputable def BalancedHypercubeRendezvous.omegaNS (d t : ℕ) : ℝ :=\n  sSup (NSValues d t)\n\ndef wishpool_target_prop : Prop :=\n  ∀ t d : ℕ, 2 ≤ t → 2 * t < d →\n    BalancedHypercubeRendezvous.omegaQ d t < BalancedHypercubeRendezvous.omegaNS d t\n",
+    "state": "preparing",
+    "target_digest": "f75c77206c7681b575352081843eaad55175cdc6dddcffaa146d2367c0acb6fb"
+  },
+  "target_id": "proposition"
+}
