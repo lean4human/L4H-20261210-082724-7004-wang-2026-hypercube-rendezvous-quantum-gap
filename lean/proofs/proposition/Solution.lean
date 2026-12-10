@@ -9,13 +9,23 @@ private theorem hypercubeRendezvousIsQuantum_iff {d t : ℕ} (P : Correlation d 
     IsQuantum P ↔ HypercubeRendezvousQuantumGap.IsQuantum P := by
   constructor
   · rintro ⟨α, β, fα, fβ, dα, dβ, S, hS⟩
-    refine ⟨α, β, fα, fβ, dα, dβ,
-      ⟨S.ρ, S.rho_psd, S.rho_trace, S.E, S.F, S.E_psd, S.F_psd, S.E_sum, S.F_sum⟩, ?_⟩
-    simpa only [QStrategy.prob, HypercubeRendezvousQuantumGap.QStrategy.prob] using hS
+    let S' : @HypercubeRendezvousQuantumGap.QStrategy d t α β fα fβ dα dβ :=
+      ⟨S.ρ, S.rho_psd, S.rho_trace, S.E, S.F, S.E_psd, S.F_psd, S.E_sum, S.F_sum⟩
+    refine ⟨α, β, fα, fβ, dα, dβ, S', ?_⟩
+    calc
+      @HypercubeRendezvousQuantumGap.QStrategy.prob d t α β fα fβ dα dβ S' =
+          @BalancedHypercubeRendezvous.QStrategy.prob d t α β fα fβ dα dβ S := by
+        rfl
+      _ = P := hS
   · rintro ⟨α, β, fα, fβ, dα, dβ, S, hS⟩
-    refine ⟨α, β, fα, fβ, dα, dβ,
-      ⟨S.ρ, S.rho_psd, S.rho_trace, S.E, S.F, S.E_psd, S.F_psd, S.E_sum, S.F_sum⟩, ?_⟩
-    simpa only [QStrategy.prob, HypercubeRendezvousQuantumGap.QStrategy.prob] using hS
+    let S' : @BalancedHypercubeRendezvous.QStrategy d t α β fα fβ dα dβ :=
+      ⟨S.ρ, S.rho_psd, S.rho_trace, S.E, S.F, S.E_psd, S.F_psd, S.E_sum, S.F_sum⟩
+    refine ⟨α, β, fα, fβ, dα, dβ, S', ?_⟩
+    calc
+      @BalancedHypercubeRendezvous.QStrategy.prob d t α β fα fβ dα dβ S' =
+          @HypercubeRendezvousQuantumGap.QStrategy.prob d t α β fα fβ dα dβ S := by
+        rfl
+      _ = P := hS
 
 private theorem hypercubeRendezvousOmegaQ_eq (d t : ℕ) :
     omegaQ d t = HypercubeRendezvousQuantumGap.omegaQ d t := by
